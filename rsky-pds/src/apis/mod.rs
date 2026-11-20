@@ -829,6 +829,7 @@ impl From<Error> for ApiError {
         use crate::actor_store::blob::BlobMismatch;
         use crate::apis::com::atproto::repo::RepoUnavailable;
         use crate::lifecycle::AccountDeleting;
+        use rsky_repo::error::RepoError;
         if let Some(unavailable) = value.downcast_ref::<RepoUnavailable>() {
             return match unavailable {
                 RepoUnavailable::NotFound(_) => ApiError::RepoNotFound(value.to_string()),
@@ -878,6 +879,12 @@ impl From<Error> for ApiError {
         // falling through to a 500.
         if let Some(auth) = value.downcast_ref::<crate::auth_verifier::AuthError>() {
             return ApiError::from(auth);
+        }
+        if let Some(RepoError::DuplicateKey(key)) = value.downcast_ref::<RepoError>() {
+            return ApiError::BadRequest(
+                "AlreadyExists".to_string(),
+                format!("Could not create record: {key} already exists"),
+            );
         }
         tracing::error!(error = ?value, "request failed with an internal error");
         ApiError::RuntimeError
