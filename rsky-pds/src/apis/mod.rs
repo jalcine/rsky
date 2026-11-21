@@ -886,6 +886,12 @@ impl From<Error> for ApiError {
                 format!("Could not create record: {key} already exists"),
             );
         }
+        if let Some(RepoError::RecordNotFound(key)) = value.downcast_ref::<RepoError>() {
+            return ApiError::BadRequest(
+                "RecordNotFound".to_string(),
+                format!("Could not find a record: {key}"),
+            );
+        }
         tracing::error!(error = ?value, "request failed with an internal error");
         ApiError::RuntimeError
     }
