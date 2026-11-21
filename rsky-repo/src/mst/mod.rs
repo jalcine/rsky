@@ -874,7 +874,7 @@ impl MST {
                 .update_entry(index - 1, NodeEntry::MST(updated_tree))
                 .await;
         }
-        Err(anyhow!("Could not find a record with key: {}", key))
+        Err(crate::error::RepoError::RecordNotFound(key.to_string()).into())
     }
 
     /// Deletes the value at the given key
@@ -919,7 +919,7 @@ impl MST {
                     .await
             }
         } else {
-            Err(anyhow!("Could not find a record with key: {}", key))
+            Err(crate::error::RepoError::RecordNotFound(key.to_string()).into())
         };
     }
 
