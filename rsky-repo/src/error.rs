@@ -23,6 +23,8 @@ pub enum RepoError {
     InvalidRecordError,
     #[error("There is already a value at key: {0}")]
     DuplicateKey(String),
+    #[error("Could not find a record with key: {0}")]
+    RecordNotFound(String),
 }
 
 #[derive(Error, Debug)]
