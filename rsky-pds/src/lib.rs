@@ -537,7 +537,10 @@ pub async fn build_rocket(rocket_cfg: Option<RocketConfig>) -> Rocket<Build> {
     raise_open_file_limit();
 
     let mut cfg = env_to_cfg();
-    // the reference PDS listens on PDS_PORT on every interface
+    // The reference PDS listens on PDS_PORT on every interface; deployments
+    // behind a reverse proxy can pin it with PDS_BIND_ADDRESS (e.g. 127.0.0.1).
+    let bind_address =
+        std::env::var("PDS_BIND_ADDRESS").unwrap_or_else(|_| "0.0.0.0".to_string());
     // SIGTERM and SIGINT stop accepting connections and let in-flight
     // requests finish within the grace period, as the reference PDS's
     // stop timeout does
@@ -551,7 +554,7 @@ pub async fn build_rocket(rocket_cfg: Option<RocketConfig>) -> Rocket<Build> {
     };
     let figment = rocket::Config::figment()
         .merge(("port", cfg.service.port as u16))
-        .merge(("address", "0.0.0.0"))
+        .merge(("address", bind_address))
         .merge(("shutdown", shutdown))
         .merge(("limits", Limits::default().limit("file", 100.mebibytes())));
     if let Some(rocket_cfg) = rocket_cfg {
