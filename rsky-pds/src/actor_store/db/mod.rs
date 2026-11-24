@@ -254,10 +254,13 @@ pub fn get_db(location: impl AsRef<Path>) -> Result<ActorDb> {
     Db::open(location)
 }
 
-/// Opens a store for writing: every commit waits for stable storage, since
-/// the write is acknowledged to the client and published from it.
+/// Opens a store for writing. WAL + `NORMAL` keeps the database consistent
+/// across a process crash without an fsync per commit; the previous `FULL`
+/// spent ~12 s per commit on the production volume (24 ms per fsync, 2026-11-24),
+/// and aborted commits wedged the write path. Only an OS crash or power loss can
+/// drop the last commits, and a PDS can always be repaired from the catalog.
 pub async fn get_migrated_db(location: impl AsRef<Path>) -> Result<ActorDb> {
-    let db = Db::open_with(location, Synchronous::Full)?;
+    let db = Db::open_with(location, Synchronous::Normal)?;
     migrate_to_latest(&db, ACTOR_DB_MIGRATION_SET).await?;
     Ok(db)
 }
