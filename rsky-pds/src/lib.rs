@@ -493,8 +493,7 @@ pub async fn build_rocket(rocket_cfg: Option<RocketConfig>) -> Rocket<Build> {
     let mut cfg = env_to_cfg();
     // The reference PDS listens on PDS_PORT on every interface; deployments
     // behind a reverse proxy can pin it with PDS_BIND_ADDRESS (e.g. 127.0.0.1).
-    let bind_address =
-        std::env::var("PDS_BIND_ADDRESS").unwrap_or_else(|_| "0.0.0.0".to_string());
+    let bind_address = std::env::var("PDS_BIND_ADDRESS").unwrap_or_else(|_| "0.0.0.0".to_string());
     // SIGTERM and SIGINT stop accepting connections and let in-flight
     // requests finish within the grace period, as the reference PDS's
     // stop timeout does
