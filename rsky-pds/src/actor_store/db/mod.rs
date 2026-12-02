@@ -359,6 +359,7 @@ mod tests {
                 "blob",
                 "blob_moderation",
                 "blob_work",
+                "collection_count",
                 "kysely_migration",
                 "kysely_migration_lock",
                 "migrations",
